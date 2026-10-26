@@ -1,0 +1,21 @@
+{
+  "name": "eduflow-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @eduflow/api\" \"npm run dev -w @eduflow/web\"",
+    "dev:api": "npm run dev -w @eduflow/api",
+    "dev:web": "npm run dev -w @eduflow/web",
+    "build": "npm run build -w @eduflow/shared-types && npm run build -w @eduflow/api && npm run build -w @eduflow/web",
+    "db:migrate": "npm run db:migrate -w @eduflow/api",
+    "db:seed": "npm run db:seed -w @eduflow/api",
+    "test": "npm run test -w @eduflow/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
