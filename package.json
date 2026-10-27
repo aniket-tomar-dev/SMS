@@ -8,6 +8,10 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w @eduflow/api\" \"npm run dev -w @eduflow/web\"",
+    "dev:backend": "npm run dev -w @eduflow/api",
+    "dev:frontend": "npm run dev -w @eduflow/web",
+    "backend": "npm run dev -w @eduflow/api",
+    "frontend": "npm run dev -w @eduflow/web",
     "dev:api": "npm run dev -w @eduflow/api",
     "dev:web": "npm run dev -w @eduflow/web",
     "build": "npm run build -w @eduflow/shared-types && npm run build -w @eduflow/api && npm run build -w @eduflow/web",

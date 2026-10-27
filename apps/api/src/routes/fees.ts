@@ -23,6 +23,73 @@ router.get('/heads', requireAuth, async (req: Request, res: Response): Promise<v
   }
 });
 
+// Create Fee Head
+const createHeadSchema = z.object({
+  body: z.object({
+    name: z.string().min(2),
+    code: z.string().min(2),
+    frequency: z.enum(['ONE_TIME', 'MONTHLY', 'TERMLY', 'ANNUAL']).optional(),
+    amount: z.number().positive(),
+    description: z.string().optional(),
+  }),
+});
+
+router.post('/heads', requireAuth, validate(createHeadSchema), async (req: Request, res: Response): Promise<void> => {
+  try {
+    const schoolId = req.user?.schoolId;
+    const { name, code, frequency, amount, description } = req.body;
+    const r = await query(`
+      INSERT INTO fee_heads (school_id, name, code, frequency, amount, description)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *;
+    `, [schoolId, name, code.toUpperCase(), frequency || 'TERMLY', amount, description || null]);
+    res.status(201).json({ success: true, data: r.rows[0] });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Create Invoice
+const createInvoiceSchema = z.object({
+  body: z.object({
+    studentId: z.string().uuid(),
+    feeHeadId: z.string().uuid(),
+    dueDate: z.string(),
+    concessionAmount: z.number().nonnegative().optional(),
+  }),
+});
+
+router.post('/invoices', requireAuth, validate(createInvoiceSchema), async (req: Request, res: Response): Promise<void> => {
+  try {
+    const schoolId = req.user?.schoolId;
+    const { studentId, feeHeadId, dueDate, concessionAmount = 0 } = req.body;
+
+    const fhRes = await query('SELECT amount FROM fee_heads WHERE id = $1', [feeHeadId]);
+    if (fhRes.rows.length === 0) {
+      res.status(404).json({ success: false, error: 'Fee head not found' });
+      return;
+    }
+    const baseAmount = parseFloat(fhRes.rows[0].amount);
+    const netAmount = Math.max(0, baseAmount - concessionAmount);
+
+    const ayRes = await query('SELECT id FROM academic_years WHERE school_id = $1 AND is_current = TRUE LIMIT 1', [schoolId]);
+    const ayId = ayRes.rows[0]?.id;
+
+    const cntRes = await query('SELECT COUNT(*) as cnt FROM student_invoices WHERE school_id = $1', [schoolId]);
+    const invoiceNo = `INV-2026-${String(parseInt(cntRes.rows[0].cnt, 10) + 1).padStart(4, '0')}`;
+
+    const invRes = await query(`
+      INSERT INTO student_invoices (school_id, invoice_no, student_id, fee_head_id, academic_year_id, amount, concession_amount, net_amount, paid_amount, balance_amount, due_date, status)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, $8, $9, 'PENDING')
+      RETURNING *;
+    `, [schoolId, invoiceNo, studentId, feeHeadId, ayId, baseAmount, concessionAmount, netAmount, dueDate]);
+
+    res.status(201).json({ success: true, data: invRes.rows[0] });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Get Invoices list
 router.get('/invoices', requireAuth, requirePermission('fee.read'), async (req: Request, res: Response): Promise<void> => {
   try {

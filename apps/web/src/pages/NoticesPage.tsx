@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Calendar, Plus, Pin, Clock, X, CheckCircle } from 'lucide-react';
-import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { NoticeTarget } from '@eduflow/shared-types';
+import React, { useState, useEffect } from "react";
+import { Bell, Calendar, Plus, Pin, Clock, X, CheckCircle } from "lucide-react";
+import { api } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import { NoticeTarget } from "@eduflow/shared-types";
 
 export const NoticesPage: React.FC = () => {
   const { hasPermission } = useAuth();
@@ -13,18 +13,18 @@ export const NoticesPage: React.FC = () => {
   // New notice modal
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [newNotice, setNewNotice] = useState({
-    title: '',
-    content: '',
-    target: 'ALL' as NoticeTarget,
-    isPinned: false
+    title: "",
+    content: "",
+    target: "ALL" as NoticeTarget,
+    isPinned: false,
   });
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [noticesRes, eventsRes] = await Promise.all([
-        api.get('/notices'),
-        api.get('/notices/calendar'),
+        api.get("/notices"),
+        api.get("/notices/calendar"),
       ]);
       setNotices(noticesRes || []);
       setEvents(eventsRes || []);
@@ -42,9 +42,9 @@ export const NoticesPage: React.FC = () => {
   const handleCreateNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/notices', newNotice);
+      await api.post("/notices", newNotice);
       setShowAddModal(false);
-      setNewNotice({ title: '', content: '', target: 'ALL', isPinned: false });
+      setNewNotice({ title: "", content: "", target: "ALL", isPinned: false });
       fetchData();
     } catch (err) {
       console.error(err);
@@ -55,13 +55,16 @@ export const NoticesPage: React.FC = () => {
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-stone-900">Announcements & School Calendar</h1>
+          <h1 className="text-2xl font-black tracking-tight text-stone-900">
+            Announcements & School Calendar
+          </h1>
           <p className="text-xs text-stone-500 mt-0.5">
-            Official institutional circulars, parent notices, semester recesses, and academic milestones.
+            Official institutional circulars, parent notices, semester recesses,
+            and academic milestones.
           </p>
         </div>
 
-        {hasPermission('notice.create') && (
+        {hasPermission("notice.create") && (
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-md shadow-brand-500/20"
@@ -82,7 +85,10 @@ export const NoticesPage: React.FC = () => {
 
           <div className="space-y-3">
             {notices.map((n) => (
-              <div key={n.id} className="card-warm p-5 relative overflow-hidden">
+              <div
+                key={n.id}
+                className="card-warm p-5 relative overflow-hidden"
+              >
                 {n.is_pinned && (
                   <div className="absolute top-0 right-0 bg-brand-500 text-white text-[9px] font-black uppercase px-3 py-0.5 rounded-bl-lg shadow-xs flex items-center gap-1">
                     <Pin className="w-2.5 h-2.5" /> Pinned
@@ -93,16 +99,23 @@ export const NoticesPage: React.FC = () => {
                   <span className="text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-700 px-2 py-0.5 rounded">
                     Audience: {n.target}
                   </span>
-                  <span className="text-[11px] text-stone-400">{n.created_at}</span>
+                  <span className="text-[11px] text-stone-400">
+                    {n.created_at}
+                  </span>
                 </div>
 
-                <h3 className="font-bold text-stone-900 text-sm mt-2">{n.title}</h3>
+                <h3 className="font-bold text-stone-900 text-sm mt-2">
+                  {n.title}
+                </h3>
                 <p className="text-xs text-stone-600 mt-2 leading-relaxed whitespace-pre-line bg-[#FAF6F0] p-3 rounded-xl border border-[#EFE7DA]">
                   {n.content}
                 </p>
 
                 <div className="mt-3 text-[11px] text-stone-400">
-                  Published by: <span className="font-medium text-stone-600">{n.published_by_name || 'Administration Office'}</span>
+                  Published by:{" "}
+                  <span className="font-medium text-stone-600">
+                    {n.published_by_name || "Administration Office"}
+                  </span>
                 </div>
               </div>
             ))}
@@ -118,16 +131,26 @@ export const NoticesPage: React.FC = () => {
 
           <div className="card-warm p-5 space-y-4">
             {events.map((ev) => (
-              <div key={ev.id} className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EFE7DA] space-y-1">
+              <div
+                key={ev.id}
+                className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EFE7DA] space-y-1"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900 text-xs">{ev.title}</span>
+                  <span className="font-bold text-stone-900 text-xs">
+                    {ev.title}
+                  </span>
                   <span className="text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
                     {ev.category}
                   </span>
                 </div>
-                <div className="text-[11px] text-stone-500">{ev.description}</div>
+                <div className="text-[11px] text-stone-500">
+                  {ev.description}
+                </div>
                 <div className="text-[10px] font-mono text-brand-600 pt-1">
-                  {ev.start_date} {ev.end_date && ev.end_date !== ev.start_date ? `to ${ev.end_date}` : ''}
+                  {ev.start_date}{" "}
+                  {ev.end_date && ev.end_date !== ev.start_date
+                    ? `to ${ev.end_date}`
+                    : ""}
                 </div>
               </div>
             ))}
@@ -140,30 +163,49 @@ export const NoticesPage: React.FC = () => {
         <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#EAE0D2]">
             <div className="flex items-center justify-between pb-4 border-b border-[#EFE7DA]">
-              <h2 className="text-lg font-bold text-stone-900">Publish Institutional Notice</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-stone-400 hover:text-stone-600">
+              <h2 className="text-lg font-bold text-stone-900">
+                Publish Institutional Notice
+              </h2>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="text-stone-400 hover:text-stone-600"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateNotice} className="mt-4 space-y-4 text-xs">
+            <form
+              onSubmit={handleCreateNotice}
+              className="mt-4 space-y-4 text-xs"
+            >
               <div>
-                <label className="font-semibold text-stone-700 block mb-1">Notice Title *</label>
+                <label className="font-semibold text-stone-700 block mb-1">
+                  Notice Title *
+                </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Annual STEM Science Fair 2026"
                   value={newNotice.title}
-                  onChange={(e) => setNewNotice({ ...newNotice, title: e.target.value })}
+                  onChange={(e) =>
+                    setNewNotice({ ...newNotice, title: e.target.value })
+                  }
                   className="w-full bg-[#FAF7F2] border border-[#EBE1D2] rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-brand-500"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-stone-700 block mb-1">Target Audience *</label>
+                <label className="font-semibold text-stone-700 block mb-1">
+                  Target Audience *
+                </label>
                 <select
                   value={newNotice.target}
-                  onChange={(e) => setNewNotice({ ...newNotice, target: e.target.value as NoticeTarget })}
+                  onChange={(e) =>
+                    setNewNotice({
+                      ...newNotice,
+                      target: e.target.value as NoticeTarget,
+                    })
+                  }
                   className="w-full bg-[#FAF7F2] border border-[#EBE1D2] rounded-xl px-3 py-2 text-stone-900 focus:outline-none"
                 >
                   <option value="ALL">All Campus (Everyone)</option>
@@ -174,13 +216,17 @@ export const NoticesPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-semibold text-stone-700 block mb-1">Notice Content *</label>
+                <label className="font-semibold text-stone-700 block mb-1">
+                  Notice Content *
+                </label>
                 <textarea
                   rows={5}
                   required
                   placeholder="Full circular announcement details..."
                   value={newNotice.content}
-                  onChange={(e) => setNewNotice({ ...newNotice, content: e.target.value })}
+                  onChange={(e) =>
+                    setNewNotice({ ...newNotice, content: e.target.value })
+                  }
                   className="w-full bg-[#FAF7F2] border border-[#EBE1D2] rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-brand-500"
                 ></textarea>
               </div>
@@ -190,10 +236,15 @@ export const NoticesPage: React.FC = () => {
                   type="checkbox"
                   id="pinCheck"
                   checked={newNotice.isPinned}
-                  onChange={(e) => setNewNotice({ ...newNotice, isPinned: e.target.checked })}
+                  onChange={(e) =>
+                    setNewNotice({ ...newNotice, isPinned: e.target.checked })
+                  }
                   className="rounded text-brand-500 focus:ring-brand-500"
                 />
-                <label htmlFor="pinCheck" className="font-semibold text-stone-700 select-none">
+                <label
+                  htmlFor="pinCheck"
+                  className="font-semibold text-stone-700 select-none"
+                >
                   Pin to top of notice board
                 </label>
               </div>

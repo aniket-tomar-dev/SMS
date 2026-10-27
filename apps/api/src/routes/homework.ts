@@ -123,4 +123,47 @@ router.get('/materials', requireAuth, async (req: Request, res: Response): Promi
   }
 });
 
+// Create Study Material
+const createMaterialSchema = z.object({
+  body: z.object({
+    title: z.string().min(2),
+    description: z.string().optional(),
+    category: z.string().optional(),
+    classId: z.string().uuid(),
+    subjectId: z.string().uuid(),
+    fileUrl: z.string().optional(),
+    fileType: z.string().optional(),
+    fileSizeKb: z.number().optional(),
+  }),
+});
+
+router.post('/materials', requireAuth, validate(createMaterialSchema), async (req: Request, res: Response): Promise<void> => {
+  try {
+    const schoolId = req.user?.schoolId;
+    const userId = req.user?.id;
+    const { title, description, category, classId, subjectId, fileUrl, fileType, fileSizeKb } = req.body;
+
+    const result = await query(`
+      INSERT INTO study_materials (school_id, class_id, subject_id, uploaded_by, title, description, category, file_url, file_type, file_size_kb)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      RETURNING *;
+    `, [
+      schoolId,
+      classId,
+      subjectId,
+      userId,
+      title,
+      description || '',
+      category || 'CURRICULUM',
+      fileUrl || 'https://eduflow.edu/docs/sample-handbook.pdf',
+      fileType || 'PDF',
+      fileSizeKb || 2048,
+    ]);
+
+    res.status(201).json({ success: true, data: result.rows[0] });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 export default router;

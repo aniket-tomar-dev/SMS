@@ -4,8 +4,12 @@
 
 @layer base {
   body {
-    @apply bg-[#FDFBF7] text-stone-900 font-sans antialiased;
+    @apply bg-[#FDFBF7] text-stone-900 font-sans antialiased transition-colors duration-200;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html.dark body {
+    @apply bg-stone-950 text-stone-100;
   }
 }
 
@@ -19,21 +23,41 @@
   background: #F5EFEB;
 }
 
+.dark ::-webkit-scrollbar-track {
+  background: #1c1917;
+}
+
 ::-webkit-scrollbar-thumb {
   background: #D8CCC4;
   border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #44403c;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #B8A89E;
 }
 
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #57534e;
+}
+
 .card-warm {
   @apply bg-white rounded-2xl border border-[#F0E5DC] shadow-[0_2px_12px_-3px_rgba(40,30,20,0.04)] transition-all;
 }
 
+.dark .card-warm {
+  @apply bg-stone-900 border-stone-800 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4)];
+}
+
 .card-warm:hover {
   @apply shadow-[0_4px_20px_-4px_rgba(40,30,20,0.07)];
+}
+
+.dark .card-warm:hover {
+  @apply shadow-[0_6px_24px_-4px_rgba(0,0,0,0.6)] border-stone-700;
 }
 
 .badge-warm {

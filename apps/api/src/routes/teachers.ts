@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { query } from '../db';
+import { query, withTransaction } from '../db';
 import { requireAuth, requirePermission } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 
@@ -62,6 +63,80 @@ router.get('/', requireAuth, async (req: Request, res: Response): Promise<void> 
       }))
     });
   } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+const createTeacherSchema = z.object({
+  body: z.object({
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    email: z.string().email(),
+    phone: z.string().optional(),
+    employeeNo: z.string().min(1),
+    qualification: z.string().optional(),
+    experienceYears: z.number().nonnegative().optional(),
+    specialization: z.string().optional(),
+    joiningDate: z.string().optional(),
+  }),
+});
+
+router.post('/', requireAuth, validate(createTeacherSchema), async (req: Request, res: Response): Promise<void> => {
+  try {
+    const schoolId = req.user?.schoolId;
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      employeeNo,
+      qualification,
+      experienceYears,
+      specialization,
+      joiningDate
+    } = req.body;
+
+    const teacher = await withTransaction(async (client) => {
+      const defaultPasswordHash = await bcrypt.hash('password123', 10);
+      const userRes = await client.query(`
+        INSERT INTO users (school_id, email, password_hash, first_name, last_name, role, phone, avatar_url)
+        VALUES ($1, $2, $3, $4, $5, 'TEACHER', $6, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150')
+        RETURNING id;
+      `, [schoolId, email.toLowerCase(), defaultPasswordHash, firstName, lastName, phone || null]);
+
+      const userId = userRes.rows[0].id;
+
+      const tRes = await client.query(`
+        INSERT INTO teachers (user_id, school_id, employee_no, qualification, experience_years, specialization, joining_date, status)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE')
+        RETURNING id, employee_no, qualification, experience_years, specialization, TO_CHAR(joining_date, 'YYYY-MM-DD') as joining_date, status;
+      `, [
+        userId,
+        schoolId,
+        employeeNo,
+        qualification || 'B.Ed, M.Sc',
+        experienceYears || 3,
+        specialization || 'General',
+        joiningDate || new Date().toISOString().split('T')[0]
+      ]);
+
+      return {
+        ...tRes.rows[0],
+        name: `${firstName} ${lastName}`,
+        firstName,
+        lastName,
+        email,
+        phone,
+        assignments: []
+      };
+    });
+
+    res.status(201).json({ success: true, data: teacher });
+  } catch (err: any) {
+    if (err.code === '23505') {
+      res.status(400).json({ success: false, error: 'Email or Employee number already registered.' });
+      return;
+    }
     res.status(500).json({ success: false, error: err.message });
   }
 });

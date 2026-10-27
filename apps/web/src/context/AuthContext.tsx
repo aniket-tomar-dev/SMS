@@ -1,6 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api, setAuthToken, removeAuthToken, getAuthToken } from '../services/api';
-import { RoleType } from '@eduflow/shared-types';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  api,
+  setAuthToken,
+  removeAuthToken,
+  getAuthToken,
+} from "../services/api";
+import { RoleType } from "../../../../packages/shared-types";
 
 export interface User {
   id: string;
@@ -31,7 +36,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(getAuthToken());
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -40,27 +47,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const storedToken = getAuthToken();
       if (storedToken) {
-        const userData = await api.get<User>('/auth/me');
+        const userData = await api.get<User>("/auth/me");
         setUser(userData);
       } else {
-        // Auto sign-in to demo Admin account for instant local preview
-        const res = await api.post<{ token: string; user: User }>('/auth/switch-demo', { role: 'ADMIN' });
-        setAuthToken(res.token);
-        setToken(res.token);
-        setUser(res.user);
+        setUser(null);
       }
     } catch (err) {
-      console.warn('Auth auto-init falling back to switch-demo ADMIN');
-      try {
-        const res = await api.post<{ token: string; user: User }>('/auth/switch-demo', { role: 'ADMIN' });
-        setAuthToken(res.token);
-        setToken(res.token);
-        setUser(res.user);
-      } catch (e) {
-        removeAuthToken();
-        setUser(null);
-        setToken(null);
-      }
+      removeAuthToken();
+      setUser(null);
+      setToken(null);
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +68,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      const res = await api.post<{ token: string; user: User }>('/auth/login', { email, password });
+      const res = await api.post<{ token: string; user: User }>("/auth/login", {
+        email,
+        password,
+      });
       setAuthToken(res.token);
       setToken(res.token);
       setUser(res.user);
@@ -85,7 +83,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const switchDemoRole = async (role: RoleType) => {
     setIsLoading(true);
     try {
-      const res = await api.post<{ token: string; user: User }>('/auth/switch-demo', { role });
+      const res = await api.post<{ token: string; user: User }>(
+        "/auth/switch-demo",
+        { role },
+      );
       setAuthToken(res.token);
       setToken(res.token);
       setUser(res.user);
@@ -107,12 +108,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hasPermission = (perm: string): boolean => {
     if (!user) return false;
-    if (user.role === 'ADMIN') return true;
+    if (user.role === "ADMIN") return true;
     return user.permissions.includes(perm);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, switchDemoRole, logout, hasRole, hasPermission }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isLoading,
+        login,
+        switchDemoRole,
+        logout,
+        hasRole,
+        hasPermission,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -121,7 +133,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };
