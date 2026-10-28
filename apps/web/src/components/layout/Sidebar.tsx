@@ -23,19 +23,23 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
-    { label: 'Dashboard', icon: LayoutDashboard, path: '/' },
-    { label: 'Students', icon: GraduationCap, path: '/students' },
-    { label: 'Teachers', icon: Users, path: '/teachers' },
-    { label: 'Attendance', icon: CalendarCheck, path: '/attendance' },
-    { label: 'Fees & Finance', icon: CreditCard, path: '/fees' },
-    { label: 'Timetable', icon: Clock, path: '/timetable' },
-    { label: 'Exams & Grades', icon: FileSpreadsheet, path: '/exams' },
-    { label: 'Homework & Library', icon: BookOpen, path: '/homework' },
-    { label: 'Notices & Events', icon: Bell, path: '/notices' },
-    { label: 'Communication', icon: MessageSquare, path: '/chat' },
-    { label: 'AI Assistant', icon: Sparkles, path: '/ai-assistant', highlight: true },
-    { label: 'Reports', icon: BarChart3, path: '/reports' },
+    { label: 'Dashboard', icon: LayoutDashboard, path: '/', roles: ['ADMIN'] },
+    { label: 'Teaching Home', icon: LayoutDashboard, path: '/', roles: ['TEACHER'] },
+    { label: 'My Learning', icon: LayoutDashboard, path: '/', roles: ['STUDENT'] },
+    { label: 'Family Portal', icon: LayoutDashboard, path: '/', roles: ['PARENT'] },
+    { label: 'Students', icon: GraduationCap, path: '/students', roles: ['ADMIN', 'TEACHER'] },
+    { label: 'Teachers', icon: Users, path: '/teachers', roles: ['ADMIN'] },
+    { label: 'Attendance', icon: CalendarCheck, path: '/attendance', roles: ['ADMIN', 'TEACHER'] },
+    { label: 'Fees & Finance', icon: CreditCard, path: '/fees', roles: ['ADMIN'] },
+    { label: 'Timetable', icon: Clock, path: '/timetable', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'PARENT'] },
+    { label: 'Exams & Grades', icon: FileSpreadsheet, path: '/exams', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'PARENT'] },
+    { label: 'Homework & Library', icon: BookOpen, path: '/homework', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'PARENT'] },
+    { label: 'Notices & Events', icon: Bell, path: '/notices', roles: ['ADMIN', 'TEACHER', 'STUDENT', 'PARENT'] },
+    { label: 'Communication', icon: MessageSquare, path: '/chat', roles: ['ADMIN'] },
+    { label: 'AI Assistant', icon: Sparkles, path: '/ai-assistant', highlight: true, roles: ['ADMIN'] },
+    { label: 'Reports', icon: BarChart3, path: '/reports', roles: ['ADMIN'] },
   ];
+  const visibleNavItems = navItems.filter((item) => item.roles.includes(user?.role || ''));
 
   const getRoleBadgeColor = (role?: string) => {
     switch (role) {
@@ -73,7 +77,7 @@ export const Sidebar: React.FC = () => {
         <div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
           Main Navigation
         </div>
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export const HomeworkPage: React.FC = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, hasRole } = useAuth();
   const [homeworkList, setHomeworkList] = useState<any[]>([]);
   const [materialsList, setMaterialsList] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
@@ -77,7 +77,7 @@ export const HomeworkPage: React.FC = () => {
           </p>
         </div>
 
-        {hasPermission('teacher.manage') && (
+        {(hasPermission('teacher.manage') || hasRole('TEACHER')) && (
           <button
             onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs shadow-md shadow-brand-500/20"

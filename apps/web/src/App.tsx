@@ -16,6 +16,9 @@ import { NoticesPage } from './pages/NoticesPage';
 import { ChatPage } from './pages/ChatPage';
 import { AIAssistantPage } from './pages/AIAssistantPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { TeacherHomePage } from './pages/TeacherHomePage';
+import { PortalHomePage } from './pages/PortalHomePage';
+import type { RoleType } from '../../../packages/shared-types';
 
 const ProtectedLayout: React.FC = () => {
   const { user, isLoading } = useAuth();
@@ -36,6 +39,24 @@ const ProtectedLayout: React.FC = () => {
   }
 
   return <Layout />;
+};
+
+const HomePage: React.FC = () => {
+  const { user } = useAuth();
+
+  if (user?.role === 'ADMIN') return <DashboardPage />;
+  if (user?.role === 'TEACHER') return <TeacherHomePage />;
+  return <PortalHomePage />;
+};
+
+const RoleRoute: React.FC<{ roles: RoleType[]; children: React.ReactNode }> = ({ roles, children }) => {
+  const { user } = useAuth();
+
+  if (!user || !roles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
 };
 
 const AuthCheck: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -60,18 +81,18 @@ export const App: React.FC = () => {
               }
             />
             <Route path="/" element={<ProtectedLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="students" element={<StudentsPage />} />
-              <Route path="teachers" element={<TeachersPage />} />
-              <Route path="attendance" element={<AttendancePage />} />
-              <Route path="fees" element={<FeesPage />} />
+              <Route index element={<HomePage />} />
+              <Route path="students" element={<RoleRoute roles={['ADMIN', 'TEACHER']}><StudentsPage /></RoleRoute>} />
+              <Route path="teachers" element={<RoleRoute roles={['ADMIN']}><TeachersPage /></RoleRoute>} />
+              <Route path="attendance" element={<RoleRoute roles={['ADMIN', 'TEACHER']}><AttendancePage /></RoleRoute>} />
+              <Route path="fees" element={<RoleRoute roles={['ADMIN']}><FeesPage /></RoleRoute>} />
               <Route path="timetable" element={<TimetablePage />} />
               <Route path="exams" element={<ExamsPage />} />
               <Route path="homework" element={<HomeworkPage />} />
               <Route path="notices" element={<NoticesPage />} />
-              <Route path="chat" element={<ChatPage />} />
-              <Route path="ai-assistant" element={<AIAssistantPage />} />
-              <Route path="reports" element={<ReportsPage />} />
+              <Route path="chat" element={<RoleRoute roles={['ADMIN']}><ChatPage /></RoleRoute>} />
+              <Route path="ai-assistant" element={<RoleRoute roles={['ADMIN']}><AIAssistantPage /></RoleRoute>} />
+              <Route path="reports" element={<RoleRoute roles={['ADMIN']}><ReportsPage /></RoleRoute>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

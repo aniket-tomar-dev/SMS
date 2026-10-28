@@ -73,7 +73,7 @@ router.get('/timetable', requireAuth, async (req: Request, res: Response): Promi
     let timetableRes;
     if (classId && sectionId) {
       timetableRes = await query(`
-        SELECT te.id, te.day_of_week, te.period_id, te.room,
+        SELECT te.id, te.day_of_week, te.period_id, te.room, te.teacher_id,
                sub.name as subject_name, sub.code as subject_code,
                CONCAT(u.first_name, ' ', u.last_name) as teacher_name
         FROM timetable_entries te
@@ -84,7 +84,7 @@ router.get('/timetable', requireAuth, async (req: Request, res: Response): Promi
       `, [schoolId, classId, sectionId]);
     } else {
       timetableRes = await query(`
-        SELECT te.id, te.day_of_week, te.period_id, te.room,
+        SELECT te.id, te.day_of_week, te.period_id, te.room, te.teacher_id,
                c.name as class_name, sec.name as section_name,
                sub.name as subject_name, sub.code as subject_code,
                CONCAT(u.first_name, ' ', u.last_name) as teacher_name

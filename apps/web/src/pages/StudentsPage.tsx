@@ -314,18 +314,18 @@ export const StudentsPage: React.FC = () => {
             <div className="p-6 bg-gradient-to-r from-stone-900 to-stone-800 text-white flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-brand-500 text-white font-black text-xl flex items-center justify-center shadow-lg">
-                  {selectedStudent.student.first_name[0]}{selectedStudent.student.last_name[0]}
+                  {selectedStudent.student.firstName[0]}{selectedStudent.student.lastName[0]}
                 </div>
                 <div>
                   <h2 className="text-xl font-bold">
-                    {selectedStudent.student.first_name} {selectedStudent.student.last_name}
+                    {selectedStudent.student.firstName} {selectedStudent.student.lastName}
                   </h2>
                   <div className="text-xs text-stone-300 flex items-center gap-3 mt-1">
-                    <span>Adm: {selectedStudent.student.admission_no}</span>
+                    <span>Adm: {selectedStudent.student.admissionNo}</span>
                     <span>•</span>
-                    <span>{selectedStudent.student.class_name} - {selectedStudent.student.section_name}</span>
+                    <span>{selectedStudent.student.className} - {selectedStudent.student.sectionName}</span>
                     <span>•</span>
-                    <span>Roll #{selectedStudent.student.roll_no}</span>
+                    <span>Roll #{selectedStudent.student.rollNo}</span>
                   </div>
                 </div>
               </div>
@@ -380,7 +380,7 @@ export const StudentsPage: React.FC = () => {
                     </div>
                     <div className="p-3 bg-[#FAF6F0] rounded-xl border border-[#EFE7DA]">
                       <span className="text-stone-400 block font-semibold">Blood Group</span>
-                      <span className="font-bold text-stone-800 text-sm mt-0.5 block">{selectedStudent.student.blood_group || 'N/A'}</span>
+                      <span className="font-bold text-stone-800 text-sm mt-0.5 block">{selectedStudent.student.bloodGroup || 'N/A'}</span>
                     </div>
                   </div>
 

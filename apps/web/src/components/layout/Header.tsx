@@ -34,7 +34,7 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     const timer = setTimeout(async () => {
-      if (searchQuery.trim().length >= 2) {
+      if (user?.role === "ADMIN" && searchQuery.trim().length >= 2) {
         setIsSearching(true);
         try {
           const res = await api.get(
@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, user?.role]);
 
   // Click outside to close search dropdown
   useEffect(() => {
@@ -108,8 +108,8 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Middle: Global Search */}
-      <div ref={searchRef} className="relative flex-1 max-w-md mx-6">
+      {user?.role === "ADMIN" && (
+        <div ref={searchRef} className="relative flex-1 max-w-md mx-6">
         <div className="relative">
           <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -198,6 +198,7 @@ export const Header: React.FC = () => {
           </div>
         )}
       </div>
+      )}
 
       {/* Right: Theme Toggle, Role Switcher, Notifications, Logout */}
       <div className="flex items-center gap-3">
@@ -216,8 +217,8 @@ export const Header: React.FC = () => {
           )}
         </button>
 
-        {/* Quick Role Switcher Pill */}
-        <div className="relative">
+        {user?.role === "ADMIN" && (
+          <div className="relative">
           <button
             onClick={() => setShowRoleMenu(!showRoleMenu)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-brand-200 dark:border-brand-900/60 bg-brand-50 dark:bg-brand-950/50 hover:bg-brand-100 dark:hover:bg-brand-950 text-brand-900 dark:text-brand-300 font-medium text-xs transition-colors shadow-xs"
@@ -266,9 +267,10 @@ export const Header: React.FC = () => {
             </div>
           )}
         </div>
+        )}
 
-        {/* Notifications Button */}
-        <div className="relative">
+        {user?.role === "ADMIN" && (
+          <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
             className="relative p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#F7F1E8] dark:hover:bg-stone-800 transition-colors"
@@ -315,6 +317,7 @@ export const Header: React.FC = () => {
             </div>
           )}
         </div>
+        )}
 
         {/* Header Direct Logout Button */}
         <button

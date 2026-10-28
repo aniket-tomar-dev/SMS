@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { query } from '../db';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, requireRole } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 
 const router = Router();
@@ -59,7 +59,7 @@ const createHwSchema = z.object({
   }),
 });
 
-router.post('/', requireAuth, validate(createHwSchema), async (req: Request, res: Response): Promise<void> => {
+router.post('/', requireAuth, requireRole('ADMIN', 'TEACHER'), validate(createHwSchema), async (req: Request, res: Response): Promise<void> => {
   try {
     const schoolId = req.user?.schoolId;
     const { title, description, classId, sectionId, subjectId, dueDate, attachmentUrl } = req.body;
@@ -137,7 +137,7 @@ const createMaterialSchema = z.object({
   }),
 });
 
-router.post('/materials', requireAuth, validate(createMaterialSchema), async (req: Request, res: Response): Promise<void> => {
+router.post('/materials', requireAuth, requireRole('ADMIN', 'TEACHER'), validate(createMaterialSchema), async (req: Request, res: Response): Promise<void> => {
   try {
     const schoolId = req.user?.schoolId;
     const userId = req.user?.id;

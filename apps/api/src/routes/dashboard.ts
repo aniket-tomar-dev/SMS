@@ -1,10 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { query } from '../db';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, requireRole } from '../middleware/auth';
 
 const router = Router();
 
-router.get('/summary', requireAuth, async (req: Request, res: Response): Promise<void> => {
+router.get('/summary', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response): Promise<void> => {
   try {
     const schoolId = req.user?.schoolId;
 
@@ -185,7 +185,7 @@ router.get('/summary', requireAuth, async (req: Request, res: Response): Promise
 });
 
 // Global Search endpoint
-router.get('/search', requireAuth, async (req: Request, res: Response): Promise<void> => {
+router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response): Promise<void> => {
   try {
     const q = ((req.query.q as string) || '').trim();
     if (!q) {
