@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Bell, Calendar, Plus, Pin, Clock, X, CheckCircle } from "lucide-react";
 import { api } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { NoticeTarget } from "@eduflow/shared-types";
+
+type NoticeTarget = "ALL" | "TEACHERS" | "STUDENTS" | "PARENTS";
 
 export const NoticesPage: React.FC = () => {
   const { hasPermission } = useAuth();

@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { AssessmentType } from '@eduflow/shared-types';
+
+type AssessmentType = 'QUIZ' | 'UNIT_TEST' | 'MIDTERM' | 'FINAL' | 'PROJECT';
 
 export const ExamsPage: React.FC = () => {
   const { user, hasPermission } = useAuth();
